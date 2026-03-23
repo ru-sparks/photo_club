@@ -23,7 +23,7 @@ abstract class ICameraRepository {
 
 class CameraRepository implements ICameraRepository {
   final ImagePicker _picker;
-  final logger = Logger();
+  final logger = Logger(printer: SimplePrinter());
 
   CameraRepository({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
 
@@ -70,15 +70,20 @@ class CameraRepository implements ICameraRepository {
       // (optional) get a download URL if you want to use it later
       final url = await ref.getDownloadURL();
       final fullMetadata = await ref.getMetadata();
-      logger.i('Full upload metadata: $fullMetadata');
-      logger.i('Upload successful. File available at: $url');
+      print('Full upload metadata: $fullMetadata');
+      print('Upload successful. File available at: $url');
+      print('About to write to Firestore');
 
       // Photo Club: persist metadata in Firestore using schema constants.
       // This runs after Storage succeeds so every upload has a matching doc.
       final uid = FirebaseAuth.instance.currentUser?.uid ?? 'anonymous';
-      final docRef = await FirebaseFirestore.instance
+      // Use doc().set() instead of add() so we control the id directly and avoid
+      // relying on a returned DocumentReference from the plugin bridge.
+      final docId = DateTime.now().millisecondsSinceEpoch.toString();
+      await FirebaseFirestore.instance
           .collection(FirestoreCollections.photos)
-          .add({
+          .doc(docId)
+          .set({
             PhotoFields.groupId: PhotoClubDevDefaults.placeholderGroupId,
             PhotoFields.authorUserId: uid,
             PhotoFields.storagePath: ref.fullPath,
@@ -88,12 +93,12 @@ class CameraRepository implements ICameraRepository {
             PhotoFields.createdAt: FieldValue.serverTimestamp(),
           });
       // Proof of write: use this ID in Firebase Console → Firestore → photos
-      logger.i(
+      print(
         'Firestore write OK: collection=${FirestoreCollections.photos} '
-        'docId=${docRef.id}',
+        'docId=$docId',
       );
-    } catch (e) {
-      logger.d('Upload failed: $e');
+    } catch (e, st) {
+      logger.e('Upload failed: $e', error: e, stackTrace: st);
       rethrow;
     }
   }
