@@ -8,6 +8,7 @@
 // - serialization shape
 // - no repository or UI behavior
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_auth_app/features/photo_club/data/schema/firestore_schema.dart';
 
 class PhotoGroup {
@@ -33,6 +34,16 @@ class PhotoGroup {
       GroupFields.createdAt: createdAt,
     };
   }
+
+  factory PhotoGroup.fromMap(String id, Map<String, dynamic> map) {
+    return PhotoGroup(
+      id: id,
+      name: map[GroupFields.name] as String,
+      nameKey: map[GroupFields.nameKey] as String,
+      createdByUserId: map[GroupFields.createdByUserId] as String,
+      createdAt: (map[GroupFields.createdAt] as Timestamp).toDate(),
+    );
+  }
 }
 
 class GroupMembership {
@@ -57,6 +68,16 @@ class GroupMembership {
       GroupMembershipFields.joinedAt: joinedAt,
       GroupMembershipFields.membershipKey: membershipKey,
     };
+  }
+
+  factory GroupMembership.fromMap(String id, Map<String, dynamic> map) {
+    return GroupMembership(
+      id: id,
+      groupId: map[GroupMembershipFields.groupId] as String,
+      userId: map[GroupMembershipFields.userId] as String,
+      joinedAt: (map[GroupMembershipFields.joinedAt] as Timestamp).toDate(),
+      membershipKey: map[GroupMembershipFields.membershipKey] as String,
+    );
   }
 }
 

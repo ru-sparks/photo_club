@@ -14,11 +14,13 @@ class AuthLoading extends AuthState {}
 
 // Authenticated state: user is logged in
 class AuthAuthenticated extends AuthState {
+  final String userId;
   final String userEmail; // or Firebase User object
-  AuthAuthenticated(this.userEmail);
+
+  AuthAuthenticated({required this.userId, required this.userEmail});
 
   @override
-  List<Object?> get props => [userEmail];
+  List<Object?> get props => [userId, userEmail];
 }
 
 // Error state: authentication failed
